@@ -36,3 +36,28 @@ Confidence: 5/10
 
 Notes:
 I am beginning my 10-day engineering bootcamp.
+
+## Git and GitHub achievements
+
+- Installed and configured Git.
+- Created my first local repository.
+- Learned staging and committing.
+- Created my first README.
+- Generated an SSH key.
+- Connected Raspberry Pi to GitHub.
+- Published my repository online.
+
+## Important concepts learned
+
+- Git vs GitHub
+- Repository
+- Commit
+- Staging area
+- SSH authentication
+- Remote repository
+- Git push and pull
+
+## Today's achievement
+
+Successfully published my first engineering
+development repository on GitHub.
