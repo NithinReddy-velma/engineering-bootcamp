@@ -6,6 +6,7 @@ $memory = explode(' ', trim(shell_exec("free -m | awk '/^Mem:/ {print $2, $3, $7
 $totalRam = $memory[0];
 $usedRam = $memory[1];
 $availableRam = $memory[2];
+$ramUsage = round(($usedRam / $totalRam) * 100, 1);
 $cpuCores = trim(shell_exec('nproc'));
 $cpuTemp = trim(shell_exec('cat /sys/class/thermal/thermal_zone0/temp'));
 $cpuTemp = round($cpuTemp / 1000, 1);
@@ -15,6 +16,7 @@ $diskTotal = $disk[0];
 $diskUsed = $disk[1];
 $diskAvailable = $disk[2];
 $diskUsage = $disk[3];
+$diskUsagePercent = (float) str_replace('%', '', $diskUsage);
 
 function getCpuUsage() {
     $readCpu = function () {
@@ -81,6 +83,7 @@ function getNetworkSpeed($interface) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    
     <title>Raspberry Pi Monitor</title>
     <link rel="stylesheet" href="style.css">
 </head>
@@ -105,12 +108,49 @@ function getNetworkSpeed($interface) {
 	<p>CPU Temperature: <?php echo htmlspecialchars($cpuTemp); ?> °C</p>
 	<p>Operating System: Raspberry Pi OS</p>
 	
-	<p>CPU Usage: <?php echo $cpuUsage; ?>%</p>
+	
 	<p>Total Disk: <?php echo htmlspecialchars($diskTotal); ?></p>
 	<p>Used Disk: <?php echo htmlspecialchars($diskUsed); ?></p>
 	<p>Available Disk: <?php echo htmlspecialchars($diskAvailable); ?></p>
-	<p>Disk Usage: <?php echo htmlspecialchars($diskUsage); ?></p>
-    </section>
+	
+    	
+	<div class="metric">
+    <div class="metric-heading">
+        <span>CPU Usage</span>
+        <span><?php echo $cpuUsage; ?>%</span>
+    </div>
+    <div class="progress">
+        <div class="progress-fill cpu-fill"
+             style="width: <?php echo max(0, min(100, $cpuUsage)); ?>%">
+        </div>
+    </div>
+</div>
+
+<div class="metric">
+    <div class="metric-heading">
+        <span>RAM Usage</span>
+        <span><?php echo $ramUsage; ?>%</span>
+    </div>
+    <div class="progress">
+        <div class="progress-fill ram-fill"
+             style="width: <?php echo max(0, min(100, $ramUsage)); ?>%">
+        </div>
+    </div>
+</div>
+
+<div class="metric">
+    <div class="metric-heading">
+        <span>Disk Usage</span>
+        <span><?php echo $diskUsagePercent; ?>%</span>
+    </div>
+    <div class="progress">
+        <div class="progress-fill disk-fill"
+             style="width: <?php echo max(0, min(100, $diskUsagePercent)); ?>%">
+        </div>
+    </div>
+</div>
+
+	</section>
 
     <section>
         <h2>Network Information</h2>
