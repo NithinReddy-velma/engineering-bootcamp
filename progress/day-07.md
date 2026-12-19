@@ -1,0 +1,8 @@
+- Bash system monitoring script
+- CSV data collection
+- Cron automation (every minute)
+- PHP CSV reading
+- Historical measurements table
+- Chart.js integration
+- CPU, RAM and temperature graphs
+- Apache/PHP permissions troubleshooting

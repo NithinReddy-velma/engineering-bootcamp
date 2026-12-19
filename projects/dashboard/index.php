@@ -165,11 +165,119 @@ function getNetworkSpeed($interface) {
         <p>PHP integration successful!</p>
     </section>
 
+<?php
+$csvFile = '/home/pi/engineering-bootcamp/projects/dashboard/data/metrics.csv';
+
+$history = [];
+
+if (is_readable($csvFile)) {
+    $file = fopen($csvFile, 'r');
+
+    fgetcsv($file); // Skip CSV header
+
+    while (($row = fgetcsv($file)) !== false) {
+        $history[] = $row;
+    }
+
+    fclose($file);
+}
+
+$history = array_slice($history, -5);
+$chartLabels = [];
+$cpuData = [];
+$ramData = [];
+$tempData = [];
+
+foreach ($history as $row) {
+    $chartLabels[] = $row[0];
+    $cpuData[] = (float) $row[1];
+    $ramData[] = (float) $row[2];
+    $tempData[] = (float) $row[4];
+}
+?>
+
+<h2>Historical Performance</h2>
+
+<div class="chart-container">
+    <h3>CPU Usage (%)</h3>
+    <canvas id="cpuChart"></canvas>
+</div>
+
+<div class="chart-container">
+    <h3>RAM Usage (MB)</h3>
+    <canvas id="ramChart"></canvas>
+</div>
+
+<div class="chart-container">
+    <h3>CPU Temperature (°C)</h3>
+    <canvas id="tempChart"></canvas>
+</div>
+<h2>Recent System History</h2>
+
+<table border="1" cellpadding="8">
+    <tr>
+        <th>Time</th>
+        <th>CPU (%)</th>
+        <th>RAM (MB)</th>
+        <th>Temperature (°C)</th>
+        <th>Disk (%)</th>
+    </tr>
+
+    <?php foreach ($history as $row): ?>
+        <tr>
+            <td><?= htmlspecialchars($row[0]) ?></td>
+            <td><?= htmlspecialchars($row[1]) ?></td>
+            <td><?= htmlspecialchars($row[2]) ?></td>
+            <td><?= htmlspecialchars($row[4]) ?></td>
+            <td><?= htmlspecialchars($row[5]) ?></td>
+        </tr>
+    <?php endforeach; ?>
+</table>
 </main>
 
 <footer>
     <p>Raspberry Pi Engineering Project</p>
 </footer>
 
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+const labels = <?= json_encode($chartLabels) ?>;
+
+const cpuData = <?= json_encode($cpuData) ?>;
+const ramData = <?= json_encode($ramData) ?>;
+const tempData = <?= json_encode($tempData) ?>;
+
+function createChart(canvasId, label, data, color) {
+    new Chart(document.getElementById(canvasId), {
+        type: 'line',
+        data: {
+            labels: labels,
+            datasets: [{
+                label: label,
+                data: data,
+                borderColor: color,
+                backgroundColor: color,
+                tension: 0.3,
+                fill: false
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            scales: {
+                y: {
+                    beginAtZero: true
+                }
+            }
+        }
+    });
+}
+
+createChart('cpuChart', 'CPU Usage (%)', cpuData, '#38bdf8');
+createChart('ramChart', 'RAM Usage (MB)', ramData, '#22c55e');
+createChart('tempChart', 'CPU Temperature (°C)', tempData, '#a78bfa');
+</script>
 </body>
+
 </html>
